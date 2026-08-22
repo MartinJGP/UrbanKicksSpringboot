@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Zapatillas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link th:href="@{/css/admin-sidebar.css}" rel="stylesheet" />
+    <style>
+        label{ color:#e5e7eb; }
+        body { min-height:100vh; display:flex; background:#000; color:#fff; }
+        .content { flex:1; padding:24px; }
+        .content h1 { margin:0 0 12px 0; }
+
+        .card { background:#374151; border:none; }
+        .filters { gap:12px; }
+        .btn-add { min-width:140px; }
+        .product-img { width:48px; height:48px; object-fit:cover; border-radius:6px; }
+        .table { color: #e5e7eb; }
+        .table thead th { color:#cbd5e1; background: transparent !important; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .table tbody td { color:#e5e7eb; background: transparent !important; }
+
+        #searchInput::placeholder { color: #ffffff !important; opacity: 1 !important; }
+
+        @media (max-width: 768px) {
+            .sidebar { width:100%; flex-direction:row; gap:12px; align-items:center; padding:12px; }
+            .sidebar nav { display:flex; gap:8px; overflow-x:auto; padding:6px; }
+            .sidebar a { white-space:nowrap; margin-bottom:0; }
+        }
+    </style>
+</head>
+<body>
+    <div th:insert="fragments/adminSidebar :: adminSidebar(activePage=${activePage})"></div>
+
+    <div class="content">
+        <div class="container-fluid">
+         <div class="d-flex align-items-center justify-content-between mb-3">
+             <h1>Gestión de Zapatillas</h1>
+             <div>
+                <button id="btnOpenCreateProduct" type="button" class="btn btn-primary btn-add">+ Agregar Zapatilla</button>
+             </div>
+         </div>
+
+         <div class="card p-3 mb-3">
+            <form class="d-flex filters" th:action="@{/admin/productos}" method="get">
+                <label for="searchInput" class="visually-hidden">Buscar</label>
+                <input id="searchInput" name="search" th:value="${search}" class="form-control" placeholder="Buscar por nombre..." style="background: #1f2937;color: white;"/>
+
+                <label for="categoriaSelect" class="visually-hidden">Categoría</label>
+                <select id="categoriaSelect" name="categoria" class="form-select" style="width:220px; background: #1f2937; color: #fff; ">
+                    <option value="">Todas las categorías</option>
+                    <option th:each="cat : ${categorias}" th:value="${cat.id}" th:text="${cat.nombreCategoria}" th:selected="${categoriaSeleccionada != null and categoriaSeleccionada == cat.id}"></option>
+                </select>
+
+                <div class="form-check align-self-center">
+                    <input class="form-check-input" type="checkbox" name="activos" th:checked="${activos}" value="true" id="activosCheck" aria-label="Mostrar solo activos">
+                    <label class="form-check-label" for="activosCheck">Mostrar solo activos</label>
+                </div>
+                <button type="submit" class="btn btn-primary">Filtrar</button>
+            </form>
+         </div>
+
+         <div class="card p-3">
+             <div class="table-responsive ">
+                 <table class="table table-borderless table-hover text-white align-middle">
+                     <thead>
+                         <tr>
+                             <th>Imagen</th>
+                             <th>Nombre</th>
+                             <th>Categoria</th>
+                             <th>Marca</th>
+                             <th>Precio</th>
+                             <th>Estado</th>
+                             <th>Acciones</th>
+                         </tr>
+                     </thead>
+                    <tbody>
+                        <tr th:if="${productos == null or #lists.isEmpty(productos)}">
+                            <td colspan="7" class="text-center text-muted">No hay productos para mostrar</td>
+                        </tr>
+                        <tr th:each="p : ${productos}">
+                            <td>
+                                <img th:src="${p.urlImg != null} ? @{${p.urlImg}} : @{/images/placeholder.svg}"
+                                     th:alt="${p.nombreProducto}" class="product-img"/>
+                            </td>
+                            <td th:text="${p.nombreProducto}">Nombre</td>
+                            <td th:text="${p.categoria != null ? p.categoria.nombreCategoria : '-'}">Categoria</td>
+                            <td th:text="${p.marca != null ? p.marca : '-'}">Marca</td>
+                            <td th:text="'S/.'+${p.precio != null ? #numbers.formatDecimal(p.precio,1,2) : '0.00'}">S/. 0.00</td>
+                            <td th:text="${p.estado != null ? p.estado : '-'}">Estado</td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <!-- Editar: abrir modal con datos para editar -->
+                                    <button type="button" class="btn btn-sm btn-outline-light btn-edit-product"
+                                            th:data-id="${p.id}"
+                                            th:data-nombre="${p.nombreProducto}"
+                                            th:data-marca="${p.marca}"
+                                            th:data-modelo="${p.modeloProducto}"
+                                            th:data-precio="${p.precio}"
+                                            th:data-categoriaid="${p.categoria != null ? p.categoria.id : ''}"
+                                            th:data-estado="${p.estado}"
+                                            th:data-urlimg="${p.urlImg}"
+                                            th:data-descripcion="${p.descripcion}">Editar</button>
+                                    <!-- Eliminar: usar formulario POST para seguridad -->
+                                    <form th:action="@{/admin/productos/{id}/eliminar(id=${p.id})}" method="post" onsubmit="return confirm('¿Eliminar producto?');">
+                                        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                        <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                                    </form>
+                                    <button type="button" class="btn btn-sm btn-secondary btn-add-detalle" th:data-id="${p.id}" th:data-nombre="${p.nombreProducto}">Agregar Variante</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                 </table>
+             </div>
+         </div>
+        </div>
+     </div>
+
+    <!-- Modal crear detalle -->
+    <div class="modal fade" id="createDetalleModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content bg-dark text-white">
+                <div class="modal-header">
+                    <h5 class="modal-title">Agregar Variante</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <form id="createDetalleForm" method="post" th:action="@{/admin/productos}">
+                    <div class="modal-body">
+                        <input type="hidden" id="createProductoId" name="productoId" />
+                        <div class="mb-2">
+                            <label for="tallaSelect" class="form-label">Talla</label>
+                            <select id="tallaSelect" name="tallaId" class="form-select" style="background:#1f2937;color:white">
+                                <option value="">-- Seleccionar talla --</option>
+                                <option th:each="t : ${tallas}" th:value="${t.id}" th:text="${t.descripcion}"></option>
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <label for="colorInput" class="form-label">Color</label>
+                            <input id="colorInput" name="color" class="form-control" style="background:#1f2937;color:white" />
+                        </div>
+                        <div class="mb-2">
+                            <label for="generoSelect" class="form-label">Género</label>
+                            <select id="generoSelect" name="genero" class="form-select" style="background:#1f2937;color:white">
+                                <option value="U">Unisex</option>
+                                <option value="M">Masculino</option>
+                                <option value="F">Femenino</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Crear variante</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal crear producto -->
+    <div class="modal fade" id="createProductModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content bg-dark text-white">
+                <div class="modal-header">
+                    <h5 class="modal-title">Agregar Zapatilla</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <form id="createProductForm" method="post" th:action="@{/admin/productos}" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label">Nombre</label>
+                                <input name="nombre" class="form-control" required style="background:#1f2937;color:white" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Marca</label>
+                                <input name="marca" class="form-control" style="background:#1f2937;color:white" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Modelo</label>
+                                <input name="modelo" class="form-control" style="background:#1f2937;color:white" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Precio</label>
+                                <input name="precio" type="number" step="0.01" class="form-control" style="background:#1f2937;color:white" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Categoría</label>
+                                <select name="categoriaId" class="form-select" style="background:#1f2937;color:white">
+                                    <option value="">Sin categoría</option>
+                                    <option th:each="cat : ${categorias}" th:value="${cat.id}" th:text="${cat.nombreCategoria}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Estado</label>
+                                <select name="estado" class="form-select" style="background:#1f2937;color:white">
+                                    <option value="ACTIVO">ACTIVO</option>
+                                    <option value="INACTIVO">INACTIVO</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Descripción</label>
+                                <textarea name="descripcion" class="form-control" rows="3" style="background:#1f2937;color:white"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Imagen (opcional)</label>
+                                <div class="mb-2 d-flex align-items-center gap-2">
+                                    <img id="productPreview" src="/images/placeholder.svg" alt="preview" class="product-img" />
+                                    <div style="flex:1">
+                                        <input id="imageFileInput" name="imageFile" type="file" accept="image/*" class="form-control" style="background:#1f2937;color:white" />
+                                        <small class="text-muted">Si subes una imagen se usará en lugar de la URL.</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Crear producto</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function(){
+            const btns = document.querySelectorAll('.btn-add-detalle');
+            const modalEl = document.getElementById('createDetalleModal');
+            const bsModal = modalEl ? new bootstrap.Modal(modalEl) : null;
+            const form = document.getElementById('createDetalleForm');
+            btns.forEach(b => b.addEventListener('click', function(){
+                const id = this.dataset.id;
+                document.getElementById('createProductoId').value = id;
+                // set form action to product id endpoint
+                form.action = '/admin/productos/' + id + '/detalles';
+                if(bsModal) bsModal.show();
+            }));
+
+            // abrir modal crear producto
+            const btnOpenCreate = document.getElementById('btnOpenCreateProduct');
+            const createProductModalEl = document.getElementById('createProductModal');
+            const bsCreateProduct = createProductModalEl ? new bootstrap.Modal(createProductModalEl) : null;
+            if (btnOpenCreate && bsCreateProduct) {
+                btnOpenCreate.addEventListener('click', () => {
+                    // modo crear: limpiar campos y set action
+                    const formP = document.getElementById('createProductForm');
+                    formP.reset();
+                    // quitar valores ocultos y set title
+                    const title = createProductModalEl.querySelector('.modal-title');
+                    const submitBtn = createProductModalEl.querySelector('button[type=submit]');
+                    if (title) title.textContent = 'Agregar Zapatilla';
+                    if (submitBtn) submitBtn.textContent = 'Crear producto';
+                    formP.action = '/admin/productos';
+                    if(bsCreateProduct) bsCreateProduct.show();
+                });
+            }
+
+            // manejar edición: abrir modal con datos del producto y ajustar action al endpoint de edición
+            const editBtns = document.querySelectorAll('.btn-edit-product');
+            editBtns.forEach(b => b.addEventListener('click', function(){
+                const id = this.dataset.id;
+                const urlImg = this.dataset.urlimg || '';
+                const nombre = this.dataset.nombre || '';
+                const marca = this.dataset.marca || '';
+                const modelo = this.dataset.modelo || '';
+                const precio = this.dataset.precio || '';
+                const categoriaId = this.dataset.categoriaid || '';
+                const estado = this.dataset.estado || 'ACTIVO';
+                // const urlImg = this.dataset.urlimg || '';
+                const descripcion = this.dataset.descripcion || '';
+                const formP = document.getElementById('createProductForm');
+                // set values
+                formP.querySelector('input[name="nombre"]').value = nombre;
+                formP.querySelector('input[name="marca"]').value = marca;
+                formP.querySelector('input[name="modelo"]').value = modelo;
+                const precioEl = formP.querySelector('input[name="precio"]');
+                if (precioEl) precioEl.value = precio;
+                const categoriaEl = formP.querySelector('select[name="categoriaId"]');
+                if (categoriaEl) categoriaEl.value = categoriaId;
+                const estadoEl = formP.querySelector('select[name="estado"]');
+                if (estadoEl) estadoEl.value = estado;
+                const descEl = formP.querySelector('textarea[name="descripcion"]');
+                if (descEl) descEl.value = descripcion;
+                // preview imagen
+                const preview = document.getElementById('productPreview');
+                if (preview) preview.src = urlImg && urlImg.trim() !== '' ? urlImg : '/images/placeholder.svg';
+                // ajustar título y botón
+                const title = createProductModalEl.querySelector('.modal-title');
+                const submitBtn = createProductModalEl.querySelector('button[type=submit]');
+                if (title) title.textContent = 'Editar Zapatilla';
+                if (submitBtn) submitBtn.textContent = 'Guardar cambios';
+                // set action a la ruta de edición
+                formP.action = '/admin/productos/' + encodeURIComponent(id) + '/editar';
+                if(bsCreateProduct) bsCreateProduct.show();
+            }));
+
+            // reset preview on create
+            if (btnOpenCreate && bsCreateProduct) {
+                btnOpenCreate.addEventListener('click', () => {
+                    const preview = document.getElementById('productPreview'); if (preview) preview.src = '/images/placeholder.svg';
+                });
+            }
+
+            // actualizar preview cuando el usuario selecciona un archivo
+            const imageFileInput = document.getElementById('imageFileInput');
+            if (imageFileInput) {
+                imageFileInput.addEventListener('change', function(ev){
+                    const f = this.files && this.files[0];
+                    const preview = document.getElementById('productPreview');
+                    if (f && preview) {
+                        const reader = new FileReader();
+                        reader.onload = function(e){ preview.src = e.target.result; };
+                        reader.readAsDataURL(f);
+                    }
+                });
+            }
+
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Sobre Nosotros - UrbanKicks</title>
+    <link th:href="@{/css/main.css}" rel="stylesheet" />
+  </head>
+
+  <body class="about-page">
+    <div th:replace="fragments/header :: siteHeader"></div>
+
+    <div class="page">
+      <!-- HERO / SOBRE NOSOTROS -->
+      <section class="hero">
+        <h1>Sobre UrbanKicks</h1>
+        <p class="muted">
+          UrbanKicks nació con una sola misión: redefinir el estilo urbano
+          combinando comodidad, diseño moderno y personalidad. No vendemos solo
+          zapatillas, ofrecemos una experiencia hecha para quienes viven la
+          ciudad a su meta.
+        </p>
+      </section>
+
+      <!-- TEXTO + IMAGEN -->
+      <div class="about-content">
+        <div class="about-text">
+          Creamos productos que cuentan historias. Cada colección está inspirada
+          en la cultura callejera, la música, los movimientos urbanos y el ritmo
+          propio de cada ciudad. Nuestro enfoque es simple: estilo auténtico y
+          calidad que se siente desde el primer paso.
+        </div>
+
+        <div class="about-img">
+          <img th:src="'https://images.unsplash.com/photo-1637666522102-bdb1c9d84b5f?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8dGllbmRhJTIwZGUlMjB6YXBhdG9zfGVufDB8fDB8fHww}'" alt="UrbanKicks" />
+        </div>
+      </div>
+
+      <!-- MISIÓN Y VISIÓN -->
+      <div class="mv-container" style="padding: 50px 0">
+        <div class="mv-box">
+          <h2>Misión</h2>
+          <p class="muted">
+            Inspirar confianza y autenticidad a través del diseño urbano,
+            ofreciendo productos duraderos, cómodos y capaces de acompañar a
+            cada persona en su estilo de vida dinámico.
+          </p>
+        </div>
+
+        <div class="mv-box">
+          <h2>Visión</h2>
+          <p class="muted">
+            Convertirnos en una de las marcas urbanas más influyentes de
+            Latinoamérica, destacando por innovación, impacto cultural y
+            compromiso sostenible.
+          </p>
+        </div>
+      </div>
+
+      <!-- EQUIPO -->
+      <section class="team-section">
+        <h2>El Equipo</h2>
+
+        <div class="team-grid">
+          <div class="member-card">
+            <img
+              class="member-img"
+              th:src="'https://media.istockphoto.com/id/1391783861/es/v%C3%ADdeo/retrato-de-una-mujer-madura-en-casa.jpg?s=640x640&k=20&c=Uh_6qlDd_bh3JU_IAqk0MXnlLnL3KkQ43GqlZ3BIMe4='"
+              alt="María López - Diseño"
+            />
+            <div>María López</div>
+            <div class="muted">Diseño</div>
+          </div>
+
+          <div class="member-card">
+            <img
+              class="member-img"
+              th:src="'https://www.shutterstock.com/shutterstock/videos/3396216619/thumb/1.jpg?ip=x480'"
+              alt="Carlos Pérez - Operaciones"
+            />
+            <div>Carlos Pérez</div>
+            <div class="muted">Operaciones</div>
+          </div>
+
+          <div class="member-card">
+            <img
+              class="member-img"
+              th:src="'https://videocdn.cdnpk.net/videos/48d73b2d-c4b9-565e-96cc-805258cb1277/horizontal/thumbnails/large.jpg?semt=ais_hybrid&item_id=5905551&w=740&q=80'"
+              alt="Ana Ruiz - Marketing"
+            />
+            <div>Ana Ruiz</div>
+            <div class="muted">Marketing</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACTO -->
+      <footer class="footer">
+        <a th:href="@{/contacto}" class="contact-btn">
+          <span>📧</span> Contactar por correo
+        </a>
+      </footer>
+    </div>
+  </body>
+</html>

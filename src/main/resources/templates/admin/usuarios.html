@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Usuarios - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link th:href="@{/css/admin-sidebar.css}" rel="stylesheet" />
+    <style>
+        body { min-height:100vh; display:flex; background:#000; color:#fff; }
+
+        .content { flex:1; padding:24px; }
+        .content h1 { margin:0 0 12px 0; }
+        .card { background:#374151; border:none; color:#fff; }
+        table thead th { color:#e5e7eb; }
+        table tbody td { color:#fff; }
+        .small-gray { color:#9ca3af; font-size:0.86rem; }
+        table thead th { color:#cbd5e1; background: transparent !important; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .table tbody td { color:#e5e7eb; background: transparent !important; }
+    </style>
+</head>
+<body>
+    <div th:insert="fragments/adminSidebar :: adminSidebar(activePage=${activePage})"></div>
+
+    <div class="content">
+        <div class="container-fluid">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h1>Gestión de Usuarios</h1>
+        </div>
+
+         <div class="card p-3">
+             <div class="table-responsive">
+                 <table class="table table-borderless table-hover text-white align-middle">
+                     <thead>
+                         <tr>
+                             <th>Nombre</th>
+                             <th>Usuario</th>
+                             <th>Correo</th>
+                             <th>Celular</th>
+                             <th>Rol</th>
+                             <th>Estado</th>
+                             <th>Acciones</th>
+                         </tr>
+                     </thead>
+                     <tbody id="usuariosBody">
+                        <tr th:if="${usuarios == null or #lists.isEmpty(usuarios)}">
+                            <td colspan="7" class="text-center text-muted">No hay usuarios para mostrar</td>
+                        </tr>
+                        <tr th:each="u : ${usuarios}">
+                            <td>
+                                <div th:text="${u.nombre}">Nombre</div>
+                                <div class="small-gray" th:text="${u.apellido}">Apellido</div>
+                            </td>
+                            <td th:text="${u.usuario}">Usuario</td>
+                            <td th:text="${u.correo}">Correo</td>
+                            <td th:text="${u.celular != null ? u.celular : '-'}">Celular</td>
+                            <td th:text="${u.rol}">Rol</td>
+                            <td th:text="${u.estado}">Estado</td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-sm btn-outline-light btn-edit-user"
+                                            th:data-id="${u.id}"
+                                            th:data-nombre="${u.nombre}"
+                                            th:data-apellido="${u.apellido}"
+                                            th:data-correo="${u.correo}"
+                                            th:data-celular="${u.celular}"
+                                            th:data-rol="${u.rol}"
+                                            th:data-estado="${u.estado}">Editar</button>
+
+                                    <button type="button" class="btn btn-sm btn-secondary btn-change-password" th:data-id="${u.id}">Cambiar contraseña</button>
+
+                                    <a th:if="${u.celular != null}" th:href="@{'https://wa.me/' + ${u.celular}}" class="btn btn-sm btn-success" target="_blank">WhatsApp</a>
+
+                                    <form th:action="@{/admin/usuarios/{id}/eliminar(id=${u.id})}" method="post" onsubmit="return confirm('¿Eliminar usuario?');">
+                                        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                        <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                     </tbody>
+                 </table>
+             </div>
+         </div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Usuario -->
+    <div class="modal fade" id="editUserModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-md">
+            <div class="modal-content bg-dark text-white">
+                <div class="modal-header">
+                    <h5 class="modal-title">Editar Usuario</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <form id="editUserForm" method="post" th:action="@{/admin/usuarios/0/editar}">
+                    <div class="modal-body">
+                        <input type="hidden" id="editUserId" name="id" />
+                        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                        <div class="mb-2">
+                            <label class="form-label">Nombre</label>
+                            <input id="editNombre" name="nombre" class="form-control" style="background:#1f2937;color:white" />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Apellido</label>
+                            <input id="editApellido" name="apellido" class="form-control" style="background:#1f2937;color:white" />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Correo</label>
+                            <input id="editCorreo" name="correo" type="email" class="form-control" style="background:#1f2937;color:white" />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Celular</label>
+                            <input id="editCelular" name="celular" class="form-control" style="background:#1f2937;color:white" />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Rol</label>
+                            <select id="editRol" name="rol" class="form-select" style="background:#1f2937;color:white">
+                                <option value="CLIENTE">CLIENTE</option>
+                                <option value="ADMIN">ADMIN</option>
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Estado</label>
+                            <select id="editEstado" name="estado" class="form-select" style="background:#1f2937;color:white">
+                                <option value="ACTIVO">ACTIVO</option>
+                                <option value="INACTIVO">INACTIVO</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Cambiar Contraseña -->
+    <div class="modal fade" id="changePasswordModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content bg-dark text-white">
+                <div class="modal-header">
+                    <h5 class="modal-title">Cambiar contraseña</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <form id="changePasswordForm" method="post" th:action="@{/admin/usuarios/0/cambiar-password}">
+                    <div class="modal-body">
+                        <input type="hidden" id="changePassUserId" name="id" />
+                        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                        <div class="mb-2">
+                            <label class="form-label">Nueva contraseña</label>
+                            <input id="newPassword" name="password" type="password" class="form-control" style="background:#1f2937;color:white" required />
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Confirmar contraseña</label>
+                            <input id="confirmPassword" name="confirmPassword" type="password" class="form-control" style="background:#1f2937;color:white" required />
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Cambiar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function(){
+            const editBtns = document.querySelectorAll('.btn-edit-user');
+            const editModalEl = document.getElementById('editUserModal');
+            const bsEdit = editModalEl ? new bootstrap.Modal(editModalEl) : null;
+            const editForm = document.getElementById('editUserForm');
+
+            editBtns.forEach(b => b.addEventListener('click', function(){
+                const id = this.dataset.id;
+                document.getElementById('editUserId').value = id;
+                document.getElementById('editNombre').value = this.dataset.nombre || '';
+                document.getElementById('editApellido').value = this.dataset.apellido || '';
+                document.getElementById('editCorreo').value = this.dataset.correo || '';
+                document.getElementById('editCelular').value = this.dataset.celular || '';
+                document.getElementById('editRol').value = this.dataset.rol || 'CLIENTE';
+                document.getElementById('editEstado').value = this.dataset.estado || 'ACTIVO';
+                // ajustar action al id
+                editForm.action = '/admin/usuarios/' + encodeURIComponent(id) + '/editar';
+                if (bsEdit) bsEdit.show();
+            }));
+
+            const changeBtns = document.querySelectorAll('.btn-change-password');
+            const changeModalEl = document.getElementById('changePasswordModal');
+            const bsChange = changeModalEl ? new bootstrap.Modal(changeModalEl) : null;
+            const changeForm = document.getElementById('changePasswordForm');
+            changeBtns.forEach(b => b.addEventListener('click', function(){
+                const id = this.dataset.id;
+                document.getElementById('changePassUserId').value = id;
+                changeForm.action = '/admin/usuarios/' + encodeURIComponent(id) + '/cambiar-password';
+                if (bsChange) bsChange.show();
+            }));
+
+        })();
+    </script>
+</body>
+</html>

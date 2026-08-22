@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Ventas y Comprobantes - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link th:href="@{/css/admin-sidebar.css}" rel="stylesheet" />
+    <style>
+        body { min-height:100vh; display:flex; background:#000; color:#fff; }
+        .content { flex:1; padding:24px; }
+        .content h1 { margin:0 0 12px 0; }
+        .card { background:#374151; border:none; color:#fff; }
+        .table thead th { color:#e5e7eb; }
+        .table tbody td { color:#fff; }
+        .small-input { max-width:320px; }
+        .table thead th { color:#cbd5e1; background: transparent !important; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .table tbody td { color:#e5e7eb; background: transparent !important; }
+        .table { width: 100%; }
+    </style>
+</head>
+<body>
+    <div th:insert="fragments/adminSidebar :: adminSidebar(activePage=${activePage})"></div>
+
+    <div class="content container-fluid">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <div>
+                <h1>Ventas y Comprobantes</h1>
+            </div>
+            <div>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ventaFullModal">Agregar comprobante</button>
+            </div>
+
+        </div>
+
+        <div class="row g-3">
+            <div class="col-lg-512">
+                <div class="card p-3 mb-3">
+
+                    <form th:action="@{/admin/ventas}" method="get" class="d-flex gap-2 align-items-center mb-3">
+                        <label for="search" class="visually-hidden">Buscar cliente</label>
+                        <input id="search" name="search" th:value="${search}" class="form-control small-input" placeholder="Buscar por cliente..." />
+                        <button type="submit" class="btn btn-secondary">Buscar</button>
+                        <a th:href="@{/admin/ventas}" class="btn btn-outline-light">Limpiar</a>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table class="table table-borderless table-hover text-white align-middle">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>ID</th>
+                                    <th>Cliente</th>
+                                    <th>Fecha</th>
+                                    <th>Total</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ventasBody">
+                                <tr th:if="${ventas == null or #lists.isEmpty(ventas)}">
+                                    <td colspan="7" class="text-center text-muted">No hay ventas para mostrar</td>
+                                </tr>
+                                <tr th:each="v : ${ventas}" th:data-id="${v.id}">
+                                    <td><input type="radio" name="selectedVenta" th:value="${v.id}"/></td>
+                                    <td th:text="${v.id}">1</td>
+                                    <td th:text="${v.cliente != null ? v.cliente : (v.usuario != null ? v.usuario.nombre : '-')}">Cliente</td>
+                                    <td th:text="${v.fecha != null ? #dates.format(v.fecha, 'yyyy-MM-dd HH:mm') : '-'}">Fecha</td>
+                                    <td th:text="${v.total != null ? 'S/. ' + #numbers.formatDecimal(v.total,1,2) : 'S/. 0.00'}">S/. 0.00</td>
+                                    <td th:text="${v.estado != null ? v.estado : '-'}">Estado</td>
+                                    <td>
+                                        <a th:href="@{/admin/ventas/{id}/pdf(id=${v.id})}" class="btn btn-sm btn-outline-light">Descargar</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+
+    <!-- Modal: Agregar producto a comprobante -->
+    <div class="modal fade" id="addProductModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content bg-dark text-white">
+                <div class="modal-header">
+                    <h5 class="modal-title">Agregar producto</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-2">
+                        <label for="productSelect" class="form-label">Producto</label>
+                        <select id="productSelect" class="form-select" style="background:#1f2937;color:white">
+                            <option value="">-- seleccionar producto --</option>
+                            <option th:each="p : ${productos}" th:value="${p.id}" th:text="${p.nombreProducto}" th:data-price="${p.precio}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label for="variantSelect" class="form-label">Variante (talla / color)</label>
+                        <select id="variantSelect" class="form-select" style="background:#1f2937;color:white">
+                            <option value="">-- seleccionar variante --</option>
+                            <option th:each="pd : ${productoDetalles}" th:value="${pd.id}" th:data-productid="${pd.idProducto != null ? pd.idProducto.id : ''}" th:text="${(pd.idProducto != null ? pd.idProducto.nombreProducto : '-') + ' / ' + (pd.color != null ? pd.color : '') + ' / ' + (pd.idTalla != null ? pd.idTalla.descripcion : '')}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label for="qtyInput" class="form-label">Cantidad</label>
+                        <input id="qtyInput" type="number" class="form-control" value="1" min="1" style="background:#1f2937;color:white" />
+                    </div>
+                    <div class="mb-2">
+                        <label for="priceInput" class="form-label">Precio unitario (S/)</label>
+                        <input id="priceInput" type="number" step="0.01" class="form-control" style="background:#1f2937;color:white" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" id="btnAddLine" class="btn btn-primary">Agregar al comprobante</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Formulario completo de venta (centrado, modal-lg) -->
+    <div class="modal fade" id="ventaFullModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content bg-dark text-white">
+                <div class="modal-header">
+                    <h5 class="modal-title">Nuevo Comprobante</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Formulario duplicado dentro del modal -->
+                    <form th:action="@{/admin/ventas}" method="post" id="ventaFormModal">
+                        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                        <div class="mb-2">
+                            <label for="userSelectModal" class="form-label">Cliente (usuario)</label>
+                            <select id="userSelectModal" name="usuarioId" class="form-select" style="background:#1f2937;color:white">
+                                <option value="">-- seleccionar cliente --</option>
+                                <option th:each="u : ${usuarios}" th:value="${u.id}" th:text="${u.nombre + ' (' + (u.correo != null ? u.correo : u.usuario) + ')'}"></option>
+                            </select>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label">Líneas del comprobante</label>
+                            <div id="lineItemsModal" class="mb-2"></div>
+                            <button type="button" class="btn btn-sm btn-outline-light" id="btnOpenAddProductModal" data-bs-toggle="modal" data-bs-target="#addProductModal" data-target="modal">Agregar producto</button>
+                        </div>
+
+                        <div class="mb-2">
+                            <label for="totalInputModal" class="form-label">Total (S/)</label>
+                            <input id="totalInputModal" name="total" type="number" step="0.01" class="form-control" style="background:#1f2937;color:white" />
+                        </div>
+                        <div class="mb-2">
+                            <label for="direccionInputModal" class="form-label">Dirección</label>
+                            <input id="direccionInputModal" name="direccion" class="form-control" style="background:#1f2937;color:white" />
+                        </div>
+                        <div class="mb-2">
+                            <label for="celContactModal" class="form-label">Celular contacto</label>
+                            <input id="celContactModal" name="celularContacto" class="form-control" style="background:#1f2937;color:white" />
+                        </div>
+                        <hr style="border-color: rgba(255,255,255,0.06);"/>
+                        <h6>Datos de pago (opcional)</h6>
+                        <div class="mb-2">
+                            <label for="metodoPagoModal" class="form-label">Método de pago</label>
+                            <input id="metodoPagoModal" name="metodoPago" class="form-control" placeholder="EFECTIVO / YAPE / PLIN / TARJETA" style="background:#1f2937;color:white" />
+                        </div>
+                        <div class="mb-2">
+                            <label for="numeroComprobanteModal" class="form-label">Número comprobante</label>
+                            <input id="numeroComprobanteModal" name="numeroComprobante" class="form-control" style="background:#1f2937;color:white" />
+                        </div>
+                        <div class="mb-2">
+                            <label for="codigoPagoModal" class="form-label">Código de pago</label>
+                            <input id="codigoPagoModal" name="codigoPago" class="form-control" style="background:#1f2937;color:white" />
+                        </div>
+                        <div class="mb-2">
+                            <label for="nombrePagoModal" class="form-label">Nombre pagador</label>
+                            <input id="nombrePagoModal" name="nombrePago" class="form-control" style="background:#1f2937;color:white" />
+                        </div>
+                        <div class="mb-2">
+                            <label for="dniPagoModal" class="form-label">DNI pagador</label>
+                            <input id="dniPagoModal" name="dniPago" class="form-control" style="background:#1f2937;color:white" maxlength="8" />
+                        </div>
+                        <div class="mb-2">
+                            <label for="observacionesModal" class="form-label">Observaciones</label>
+                            <textarea id="observacionesModal" name="observaciones" class="form-control" rows="2" style="background:#1f2937;color:white"></textarea>
+                        </div>
+                        <div class="d-flex gap-2 justify-content-end">
+                            <button type="submit" name="action" value="create" class="btn btn-success">Crear comprobante</button>
+                            <button type="submit" name="action" value="create_download" class="btn btn-outline-light">Crear y descargar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ajustes: incluir Bootstrap bundle para que los modales funcionen -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        (function(){
+            // elementos del modal de agregar producto
+            const addProductModalEl = document.getElementById('addProductModal');
+            const btnAddLine = document.getElementById('btnAddLine');
+            const productSelect = document.getElementById('productSelect');
+            const variantSelect = document.getElementById('variantSelect');
+            const qtyInput = document.getElementById('qtyInput');
+            const priceInput = document.getElementById('priceInput');
+
+            // posibles destinos de la línea: formulario en página o formulario en modal
+            const ventaFormPage = document.getElementById('ventaForm');
+            const ventaFormModal = document.getElementById('ventaFormModal');
+            const lineItemsPage = document.getElementById('lineItems');
+            const lineItemsModal = document.getElementById('lineItemsModal');
+
+            // bandera para indicar dónde insertar la línea ('modal' o 'page')
+            let currentTarget = 'modal';
+            const btnOpenModal = document.getElementById('btnOpenAddProductModal');
+            if (btnOpenModal) {
+                btnOpenModal.addEventListener('click', function(ev){
+                    // botón dentro del formulario modal: marcamos target 'modal'
+                    currentTarget = this.getAttribute('data-target') || 'modal';
+                });
+            }
+
+            // si en el futuro hay un botón en página para abrir el add-product, puede establecer data-target='page'
+            const btnOpenPage = document.getElementById('btnOpenAddProduct');
+            if (btnOpenPage) {
+                btnOpenPage.addEventListener('click', function(ev){ currentTarget = this.getAttribute('data-target') || 'page'; });
+            }
+
+            // al cambiar variante, setear precio por defecto desde data-price del producto
+            variantSelect && variantSelect.addEventListener('change', function(){
+                const sel = variantSelect.options[variantSelect.selectedIndex];
+                if (!sel) return;
+                const prodId = sel.getAttribute('data-productid');
+                if (!prodId) return;
+                const prodOpt = productSelect.querySelector('option[value="' + prodId + '"]');
+                if (prodOpt && prodOpt.dataset && prodOpt.dataset.price) {
+                    priceInput.value = prodOpt.dataset.price;
+                } else {
+                    priceInput.value = '';
+                }
+            });
+
+            // Cuando se abra el modal de agregar producto, detectar quién lo abrió
+            if (addProductModalEl) {
+                addProductModalEl.addEventListener('show.bs.modal', function(ev){
+                    try {
+                        const opener = ev.relatedTarget; // botón que abrió el modal
+                        if (opener && opener.getAttribute) {
+                            const target = opener.getAttribute('data-target');
+                            if (target) currentTarget = target;
+                        }
+                    } catch(e) { /* ignore */ }
+                });
+            }
+
+            // función auxiliar para obtener targets según currentTarget
+            function getTargets() {
+                if (currentTarget === 'modal') {
+                    return { form: ventaFormModal, lineContainer: lineItemsModal };
+                }
+                return { form: ventaFormPage, lineContainer: lineItemsPage };
+            }
+
+            // handler único para agregar línea
+            btnAddLine && btnAddLine.addEventListener('click', function(){
+                const pdId = variantSelect.value;
+                const qty = parseInt(qtyInput.value || '0');
+                const price = parseFloat(priceInput.value || '0');
+                if (!pdId || qty <= 0) { alert('Selecciona variante y cantidad válida'); return; }
+
+                const targets = getTargets();
+                if (!targets.form || !targets.lineContainer) { alert('Formulario de destino no disponible'); return; }
+
+                // representación visual con texto más amigable (buscar texto de variante)
+                const varText = variantSelect.options[variantSelect.selectedIndex] ? variantSelect.options[variantSelect.selectedIndex].text : pdId;
+                const div = document.createElement('div');
+                div.className = 'd-flex justify-content-between align-items-center mb-1';
+                div.innerHTML = '<div>' + varText + ' — Cant: ' + qty + ' — S/ ' + price.toFixed(2) + '</div>' +
+                                '<div><button type="button" class="btn btn-sm btn-danger btn-remove-line">Quitar</button></div>';
+                targets.lineContainer.appendChild(div);
+
+                // crear inputs ocultos dentro del formulario destino
+                const inputPd = document.createElement('input'); inputPd.type = 'hidden'; inputPd.name = 'productoDetalleId'; inputPd.value = pdId; targets.form.appendChild(inputPd);
+                const inputQty = document.createElement('input'); inputQty.type = 'hidden'; inputQty.name = 'cantidad'; inputQty.value = qty; targets.form.appendChild(inputQty);
+                const inputPrice = document.createElement('input'); inputPrice.type = 'hidden'; inputPrice.name = 'precioUnitario'; inputPrice.value = price.toFixed(2); targets.form.appendChild(inputPrice);
+
+                // quitar línea y inputs asociados (últimos añadidos)
+                div.querySelector('.btn-remove-line').addEventListener('click', function(){
+                    const inputsPd = Array.from(targets.form.querySelectorAll('input[name="productoDetalleId"]'));
+                    const inputsQty = Array.from(targets.form.querySelectorAll('input[name="cantidad"]'));
+                    const inputsPrice = Array.from(targets.form.querySelectorAll('input[name="precioUnitario"]'));
+                    if (inputsPd.length > 0) inputsPd[inputsPd.length-1].remove();
+                    if (inputsQty.length > 0) inputsQty[inputsQty.length-1].remove();
+                    if (inputsPrice.length > 0) inputsPrice[inputsPrice.length-1].remove();
+                    div.remove();
+                });
+
+                // cerrar modal
+                try { var bs = bootstrap.Modal.getInstance(addProductModalEl); if (bs) bs.hide(); } catch(e) {}
+            });
+        })();
+    </script>
+</body>
+</html>

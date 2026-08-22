@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <title th:text="${title}">Reportes estratégicos</title>
+    <link th:href="@{/css/admin-sidebar.css}" rel="stylesheet" />
+    <style>
+        body { min-height:100vh; display:flex; background:#000; color:#fff; }
+        .content { flex:1; padding:24px; }
+        .card { background:#374151; border:none; color:#fff; }
+        .card small { color:#e5e7eb; }
+        .card-value { font-size:1.4rem; font-weight:700; }
+        .card-canvas { width:100% !important; height:180px; min-height:140px; }
+        /* asegurar que las cards no ocupen demasiado vertical */
+        .card.p-3 { padding:12px !important; }
+        .chart-header .title { text-align:center; margin:0; font-weight:700; }
+        .chart-header .subtitle { display:block; text-align:center; color:#cbd5e1; margin-top:6px; font-size:0.95rem; }
+        .controls { display:flex; gap:12px; align-items:center; justify-content:flex-end; margin-bottom:12px; }
+        .export-btn { background:#ef4444; color:#fff; border:none; padding:8px 12px; border-radius:6px; }
+    </style>
+</head>
+<body>
+    <div th:insert="fragments/adminSidebar :: adminSidebar(activePage=${activePage})"></div>
+    <div class="content">
+        <div class="container-fluid">
+            <div class="d-flex align-items-center justify-content-between">
+                <h1 th:text="${title}">Reportes estratégicos</h1>
+                <div class="controls">
+                    <form th:action="@{/admin/reportes}" method="get" style="display:flex;gap:8px;align-items:center;">
+
+                        <button class="export-btn" type="button" onclick="window.print()">Exportar PDF</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="row mt-3 g-3">
+                <div class="col-md-4">
+                    <div class="card p-3">
+                        <small>Ventas totales (mes)</small>
+                        <div class="card-value mt-2" th:text="${resumen.totalSales != null ? T(java.lang.String).format('%.2f', resumen.totalSales) : '0.00'}">0</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card p-3">
+                        <small>Transacciones (mes)</small>
+                        <div class="card-value mt-2" th:text="${resumen.transactions != null ? resumen.transactions : 0}">0</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card p-3">
+                        <small>Productos vendidos (mes)</small>
+                        <div class="card-value mt-2" th:text="${resumen.productsSold != null ? resumen.productsSold : 0}">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4 g-3">
+                <div class="col-md-6">
+                    <div class="card p-3">
+                        <div class="chart-header">
+                            <h5 class="title">Ventas por marca</h5>
+                            <small class="subtitle">Ventas totales por marca en el mes seleccionado.</small>
+                        </div>
+                        <div class="mt-2">
+                            <canvas id="ventasMarcaChart" class="card-canvas" style="height:180px;min-height:140px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card p-3">
+                        <div class="chart-header">
+                            <h5 class="title">Tallas más vendidas</h5>
+                            <small class="subtitle">Distribución de tallas vendidas (Top).</small>
+                        </div>
+                        <div class="mt-2">
+                            <canvas id="tallasChart" class="card-canvas" style="height:180px;min-height:140px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4 g-3">
+                <div class="col-12">
+                    <div class="card p-3">
+                        <div class="chart-header">
+                            <h5 class="title">Ingresos mensuales</h5>
+                            <small class="subtitle">Ingresos del año seleccionado por mes.</small>
+                        </div>
+                        <div class="mt-2">
+                            <canvas id="ingresosMensualesChart" class="card-canvas" style="height:180px;min-height:140px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart.js -->
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <script th:inline="javascript">
+                (function(){
+                    /*<![CDATA[*/
+                    var ventasPorMarca = /*[[${ventasPorMarca}]]*/ [];
+                    if(!ventasPorMarca) ventasPorMarca = [];
+                    var marcas = ventasPorMarca.map(function(v){ return v.marca; });
+                    var ventasData = ventasPorMarca.map(function(v){ return v.total; });
+
+                    var tallasTop = /*[[${tallasTop}]]*/ [];
+                    if(!tallasTop) tallasTop = [];
+                    var tallasLabels = tallasTop.map(function(t){ return t.talla; });
+                    var tallasData = tallasTop.map(function(t){ return t.cantidad; });
+
+                    var ingresosMensuales = /*[[${ingresosMensuales}]]*/ [];
+                    if(!ingresosMensuales) ingresosMensuales = [];
+                    var months = ingresosMensuales.map(function(m){ return 'M' + m.month; });
+                    var ingresosData = ingresosMensuales.map(function(m){ return m.total; });
+
+                    try {
+                        var ctx1 = document.getElementById('ventasMarcaChart').getContext('2d');
+                        new Chart(ctx1, {
+                            type: 'bar',
+                            data: { labels: marcas, datasets: [{ label: 'S/.', data: ventasData, backgroundColor: 'rgba(99,102,241,0.9)'}] },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                scales: { x: { ticks: { color: '#e5e7eb' } }, y: { ticks: { color: '#e5e7eb' } } },
+                                plugins: { legend: { labels: { color: '#e5e7eb' } } }
+                            }
+                        });
+                    } catch(e) { console.error('ventasMarcaChart error', e); }
+
+                    try {
+                        var ctx2 = document.getElementById('tallasChart').getContext('2d');
+                        new Chart(ctx2, {
+                            type: 'doughnut',
+                            data: { labels: tallasLabels, datasets: [{ data: tallasData, backgroundColor: ['#ef4444','#f59e0b','#f97316','#60a5fa','#34d399'] }] },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: {
+                                    legend: { position: 'bottom', labels: { color: '#e5e7eb', boxWidth:12, padding:6, font: {size:11} } },
+                                    tooltip: { enabled: true, bodyColor: '#fff', titleColor: '#fff' }
+                                }
+                            }
+                        });
+                    } catch(e) { console.error('tallasChart error', e); }
+
+                    try {
+                        var ctx3 = document.getElementById('ingresosMensualesChart').getContext('2d');
+                        new Chart(ctx3, {
+                            type: 'line',
+                            data: { labels: months, datasets: [{ label: 'S/.', data: ingresosData, borderColor: '#60a5fa', backgroundColor: 'rgba(96,165,250,0.12)', fill:true }] },
+                            options: { responsive:true, maintainAspectRatio:false, scales: { x: { ticks: { color: '#e5e7eb' } }, y: { ticks: { color: '#e5e7eb' } } }, plugins: { legend: { labels: { color: '#e5e7eb' } } } }
+                        });
+                    } catch(e) { console.error('ingresosMensualesChart error', e); }
+                    /*]]>*/
+                })();
+            </script>
+
+        </div>
+    </div>
+</body>
+</html>

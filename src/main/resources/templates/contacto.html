@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Contacto - UrbanKicks</title>
+    <link th:href="@{/css/main.css}" rel="stylesheet" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body class="contact-page">
+    <div th:replace="fragments/header :: siteHeader"></div>
+
+    <div class="page">
+      <div class="card">
+        <div class="page-header">
+          <h1><i class="fas fa-comments"></i> Contáctanos</h1>
+          <p class="subtitle">
+            ¿Tienes preguntas, sugerencias o necesitas asesoría personalizada?
+            Estamos aquí para ayudarte. Completa el formulario y te
+            responderemos inmediatamente por WhatsApp.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <!-- Formulario -->
+          <div class="form-container">
+            <form id="contactForm">
+              <div class="form-group">
+                <label for="name"
+                  ><i class="fas fa-user"></i> Nombre completo</label
+                >
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  placeholder="Ej: Carlos Rodríguez"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="phone"
+                  ><i class="fas fa-phone"></i> Número de WhatsApp</label
+                >
+                <input
+                  id="phone"
+                  name="phone"
+                  type="text"
+                  placeholder="51912345678 (incluye código de país)"
+                  pattern="[0-9]{9,13}"
+                  title="Ingresa tu número con código de país (ej: 51987654321)"
+                  required
+                />
+                <small
+                  style="
+                    color: #888;
+                    font-size: 0.85rem;
+                    display: block;
+                    margin-top: 5px;
+                  "
+                >
+                  Ejemplo: 51987654321 para Perú (sin espacios ni símbolos)
+                </small>
+              </div>
+
+              <div class="form-group">
+                <label for="message"
+                  ><i class="fas fa-comment-dots"></i> Tu mensaje</label
+                >
+                <textarea
+                  id="message"
+                  name="message"
+                  rows="5"
+                  placeholder="Cuéntanos en qué podemos ayudarte..."
+                  required
+                ></textarea>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="whatsapp-btn" id="submitBtn">
+                  <i class="fab fa-whatsapp"></i> Enviar por WhatsApp
+                </button>
+                <div class="loading" id="loading">
+                  <i class="fas fa-spinner fa-spin"></i> Preparando mensaje...
+                </div>
+                <div class="success-message" id="successMessage">
+                  <i class="fas fa-check-circle"></i> ¡Listo! Se abrirá WhatsApp
+                  para que envíes tu mensaje.
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Información de contacto -->
+          <div class="info-container">
+            <div class="info-card">
+              <h3><i class="fas fa-clock"></i> Horario de atención</h3>
+              <p>Lunes a Viernes: 9:00 AM - 8:00 PM</p>
+              <p>Sábados: 10:00 AM - 6:00 PM</p>
+              <p>Domingos: 11:00 AM - 4:00 PM</p>
+            </div>
+
+            <div class="info-card">
+              <h3><i class="fas fa-shipping-fast"></i> Tiempos de respuesta</h3>
+              <p>• WhatsApp: Inmediato (24/7)</p>
+              <p>• Email: 24-48 horas</p>
+              <p>• Redes sociales: 2-6 horas</p>
+            </div>
+
+            <div class="info-card">
+              <h3><i class="fas fa-info-circle"></i> ¿Qué puedes consultar?</h3>
+              <p>• Disponibilidad de productos</p>
+              <p>• Asesoría de tallas</p>
+              <p>• Estado de tu pedido</p>
+              <p>• Políticas de garantía</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contacto directo -->
+        <div class="direct-contact">
+          <h3>También puedes contactarnos directamente:</h3>
+          <div class="phone-number">
+            <i class="fab fa-whatsapp"></i> +51 925 741 057
+          </div>
+          <p class="hours">Disponible 24/7 para consultas urgentes</p>
+        </div>
+
+        <!-- Redes sociales -->
+        <div class="social-links">
+          <a href="#" class="social-link" title="Instagram">
+            <i class="fab fa-instagram"></i>
+          </a>
+          <a href="#" class="social-link" title="Facebook">
+            <i class="fab fa-facebook-f"></i>
+          </a>
+          <a href="#" class="social-link" title="Twitter">
+            <i class="fab fa-twitter"></i>
+          </a>
+          <a href="#" class="social-link" title="TikTok">
+            <i class="fab fa-tiktok"></i>
+          </a>
+          <a
+            href="mailto:info@urbankicks.com"
+            class="social-link"
+            title="Email"
+          >
+            <i class="fas fa-envelope"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const form = document.getElementById("contactForm");
+        const submitBtn = document.getElementById("submitBtn");
+        const loading = document.getElementById("loading");
+        const successMessage = document.getElementById("successMessage");
+
+        // numero a modificar
+        const MY_PERSONAL_PHONE = "51934717100";
+
+        function validatePhoneNumber(phone) {
+          phone = phone.replace(/\D/g, "");
+          if (phone.length < 9 || phone.length > 15) {
+            return false;
+          }
+          return phone;
+        }
+
+        function openWhatsApp(e) {
+          e.preventDefault();
+
+          const name = document.getElementById("name").value.trim();
+          let phone = document.getElementById("phone").value.trim();
+          const message = document.getElementById("message").value.trim();
+
+          if (!name || !message) {
+            alert("Por favor completa todos los campos requeridos");
+            return;
+          }
+
+          phone = validatePhoneNumber(phone);
+          if (!phone) {
+            alert(
+              "Por favor ingresa un número de teléfono válido (solo números, con código de país)"
+            );
+            return;
+          }
+
+          submitBtn.style.display = "none";
+          if (loading) loading.style.display = "block";
+
+          let text = `✨ *Hola, UrbanKicks!* ✨\n\n`;
+          text += `📌 *Nombre:* ${name}\n`;
+          text += `📞 *Número:* ${phone}\n\n`;
+          text += `💬 *Mensaje:*\n${message}\n\n`;
+          text += `📅 *Fecha:* ${new Date().toLocaleDateString("es-ES")}\n`;
+          text += `Gracias por contactarnos 🙌`;
+
+          const encodedText = encodeURIComponent(text);
+
+          const url = `https://wa.me/${MY_PERSONAL_PHONE}?text=${encodedText}`;
+
+          console.log("URL generada:", url);
+
+          setTimeout(() => {
+            if (loading) loading.style.display = "none";
+            if (successMessage) successMessage.style.display = "block";
+
+            setTimeout(() => {
+              window.open(url, "_blank", "noopener,noreferrer");
+              setTimeout(() => {
+                if (successMessage) successMessage.style.display = "none";
+                submitBtn.style.display = "flex";
+
+                document.getElementById("name").value = "";
+                document.getElementById("phone").value = "";
+                document.getElementById("message").value = "";
+              }, 2000);
+            }, 1000);
+          }, 1000);
+        }
+
+        if (form) {
+          form.addEventListener("submit", openWhatsApp);
+        }
+
+        if (submitBtn) {
+          submitBtn.addEventListener("click", function (e) {
+            if (form) return;
+            openWhatsApp(e);
+          });
+        }
+
+        const messageTextarea = document.getElementById("message");
+        if (messageTextarea) {
+          const placeholders = [
+            "Ej: ¿Tienen las Air Force 1 en talla 42?",
+            "Ej: Quiero saber el estado de mi pedido #12345",
+            "Ej: Necesito asesoría para elegir zapatillas de running",
+            "Ej: ¿Hacen envíos a provincia?",
+            "Ej: Quiero cambiar un producto por otra talla",
+          ];
+
+          let currentPlaceholder = 0;
+
+          function rotatePlaceholder() {
+            messageTextarea.placeholder = placeholders[currentPlaceholder];
+            currentPlaceholder = (currentPlaceholder + 1) % placeholders.length;
+          }
+
+          setInterval(rotatePlaceholder, 3000);
+          rotatePlaceholder();
+        }
+
+        const phoneInput = document.getElementById("phone");
+        if (phoneInput) {
+          phoneInput.addEventListener("input", function () {
+            this.value = this.value.replace(/\D/g, "");
+            if (this.value.length === 9 && !this.value.startsWith("51")) {
+              // Crear sugerencia si no existe
+              if (!this.parentNode.querySelector(".phone-suggestion")) {
+                const suggestion = document.createElement("small");
+                suggestion.className = "phone-suggestion";
+                suggestion.style.color = "#ff9900";
+                suggestion.style.display = "block";
+                suggestion.style.marginTop = "5px";
+                suggestion.textContent =
+                  "Sugerencia: Agrega código de país (ej: 51" +
+                  this.value +
+                  ")";
+                this.parentNode.appendChild(suggestion);
+              } else {
+                // Actualizar texto si ya existe
+                const existingSuggestion =
+                  this.parentNode.querySelector(".phone-suggestion");
+                existingSuggestion.textContent =
+                  "Sugerencia: Agrega código de país (ej: 51" +
+                  this.value +
+                  ")";
+              }
+            } else {
+              const oldSuggestion =
+                this.parentNode.querySelector(".phone-suggestion");
+              if (oldSuggestion) {
+                oldSuggestion.remove();
+              }
+            }
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

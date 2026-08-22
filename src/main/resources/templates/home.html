@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>UrbanKicks - Home</title>
+    <!--
+    <style>
+      /* =============================
+             ESTILOS BASE
+        ============================= */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        font-family: Arial, sans-serif;
+        background: #000;
+        color: #fff;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+      }
+      .page {
+        width: 100%;
+        max-width: 1100px;
+        padding: 20px;
+        box-sizing: border-box;
+      }
+
+      /* =============================
+             HERO
+        ============================= */
+      .hero {
+        position: relative;
+        width: 100%;
+        height: 420px;
+        overflow: hidden;
+        border-radius: 8px;
+        margin-bottom: 40px;
+        animation: fadeIn 0.8s ease;
+      }
+      .hero img.bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.25;
+        filter: saturate(0.9) contrast(0.95);
+      }
+      .hero .overlay {
+        position: relative;
+        z-index: 2;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+      }
+      .hero h1 {
+        font-size: 48px;
+        margin: 0;
+        text-transform: uppercase;
+      }
+      .hero p.lead {
+        margin: 10px 0 18px 0;
+        color: #d1d5db;
+        font-size: 16px;
+      }
+      .cta {
+        background: #007bff;
+        color: #fff;
+        padding: 12px 22px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 700;
+        transition: 0.3s;
+      }
+      .cta:hover {
+        background: #0a66d1;
+        transform: translateY(-2px);
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* =============================
+             CATEGORÍAS
+        ============================= */
+      .section-title {
+        font-size: 22px;
+        margin: 20px 0;
+        text-align: center;
+      }
+      .categories {
+        display: flex;
+        gap: 14px;
+        justify-content: center;
+        margin-top: 12px;
+      }
+      .cat {
+        position: relative;
+        width: calc(33.333% - 9.333px);
+        height: 160px;
+        border-radius: 8px;
+        overflow: hidden;
+        transition: 0.3s;
+      }
+      .cat:hover {
+        transform: scale(1.03);
+      }
+      .cat img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: brightness(0.6);
+      }
+      .cat .label {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 700;
+        font-size: 18px;
+      }
+
+      /* =============================
+             MARCAS AFILIADAS
+        ============================= */
+      .brand-carousel {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 26px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+      }
+      .brand-carousel::-webkit-scrollbar {
+        display: none;
+      }
+
+      .brand-item {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 140px;
+        height: 80px;
+        padding: 12px;
+        background: #f2f2f2; /* gris clarito */
+        border-radius: 16px; /* efecto "bolita" o pastilla */
+        transition: transform 0.25s ease, background 0.25s ease;
+        box-shadow: 0 2px 6px rgba(255, 255, 255, 0.1);
+      }
+      .brand-item:hover {
+        transform: translateY(-6px);
+        background: #ffffff; /* blanco puro en hover */
+        box-shadow: 0 4px 10px rgba(255, 255, 255, 0.15);
+      }
+
+      .brand-item img {
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+        filter: brightness(0.9);
+        transition: filter 0.25s ease;
+      }
+
+      .brand-item:hover img {
+        filter: brightness(1);
+      }
+
+      /* =============================
+             TENDENCIAS
+        ============================= */
+      .trend-box {
+        background: #111;
+        padding: 20px;
+        border-radius: 8px;
+        margin: 30px 0;
+        display: flex;
+        gap: 20px;
+        align-items: center;
+      }
+      .trend-box img {
+        width: 44%;
+        height: 230px;
+        object-fit: cover;
+        border-radius: 8px;
+      }
+      .trend-text {
+        width: 56%;
+      }
+      .trend-text h3 {
+        margin: 0 0 10px 0;
+        font-size: 22px;
+      }
+      .trend-text p {
+        color: #bfc5cc;
+      }
+
+      /* =============================
+             TESTIMONIOS
+        ============================= */
+      .testimonials {
+        margin-top: 40px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 18px;
+      }
+      .test-card {
+        background: #111;
+        padding: 20px;
+        border-radius: 8px;
+        color: #d1d5db;
+        font-size: 14px;
+      }
+      .test-card strong {
+        color: #fff;
+      }
+
+      /* =============================
+             CTA FINAL
+        ============================= */
+      .final-cta {
+        margin: 60px auto;
+        text-align: center;
+      }
+      .btn-big {
+        display: inline-block;
+        padding: 14px 26px;
+        background: #007bff;
+        color: #fff;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 18px;
+        font-weight: 700;
+        transition: 0.3s;
+      }
+      .btn-big:hover {
+        transform: scale(1.05);
+      }
+
+      /* =============================
+             RESPONSIVE
+        ============================= */
+      @media (max-width: 840px) {
+        .hero {
+          height: 340px;
+        }
+        .hero h1 {
+          font-size: 36px;
+        }
+
+        .categories {
+          flex-direction: column;
+        }
+        .cat {
+          width: 100%;
+          height: 160px;
+        }
+
+        .trend-box {
+          flex-direction: column;
+        }
+        .trend-box img,
+        .trend-text {
+          width: 100%;
+        }
+      }
+    </style>
+-->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link th:href="@{/css/main.css}" rel="stylesheet" />
+  </head>
+
+  <body class="home-page">
+    <div th:replace="fragments/header :: siteHeader"></div>
+
+    <div class="page">
+      <main>
+        <!-- =================== HERO =================== -->
+        <section class="hero">
+          <img
+            class="bg"
+            th:src="@{'https://images.unsplash.com/photo-1491484815100-6f2890d04007?fm=jpg&q=60&w=3000'}"
+            alt="UrbanKicks Hero Background"
+          />
+          <div class="overlay">
+            <h1>DESCUBRE TU ESTILO</h1>
+            <p class="lead">Urban Kicks 2025 — la colección más exclusiva</p>
+            <a class="cta" th:href="@{/productos}">Ir al catálogo</a>
+          </div>
+        </section>
+
+        <!-- =================== CATEGORÍAS =================== -->
+        <h2 class="section-title">Categorías populares</h2>
+
+        <div class="categories">
+          <div class="cat">
+            <img
+              th:src="@{'https://www.mammut.com/_next/image?url=https%3A%2F%2Fimages.ctfassets.net%2Fl595fda2nfqd%2F1LF5Ql9xYCEKF9wnfz2srS%2F3beac088766370eeb5a48da862298bd0%2FTrail-Running_SS24_Cervinia_004.jpg&w=4096&q=75'}"
+              alt="Zapatillas Running"
+            />
+            <div class="label">Running</div>
+          </div>
+
+          <div class="cat">
+            <img
+              th:src="@{'https://static.independent.co.uk/2024/04/05/12/newFile-3.jpg'}"
+              alt="Zapatillas Lifestyle"
+            />
+            <div class="label">Lifestyle</div>
+          </div>
+
+          <div class="cat">
+            <img
+              th:src="@{'https://media.revistagq.com/photos/6401c484c792b2decae2194e/3:2/w_3604,h_2403,c_limit/zapatillas%20retro%20homnbre.jpg'}"
+              alt="Zapatillas Clásicas"
+            />
+            <div class="label">Clásicos</div>
+          </div>
+        </div>
+
+        <!-- =================== MARCAS AFILIADAS =================== -->
+        <h2 class="section-title">Marcas Afiliadas</h2>
+
+        <div class="brand-carousel">
+          <a href="https://www.nike.com" target="_blank" class="brand-item">
+            <img
+              src="https://1000marcas.net/wp-content/uploads/2019/11/Logo-Nike-1-500x239.png"
+              alt="Nike"
+            />
+          </a>
+
+          <a href="https://www.adidas.com" target="_blank" class="brand-item">
+            <img
+              src="https://1000marcas.net/wp-content/uploads/2024/02/Adidas-Logo-500x281.png"
+              alt="Adidas"
+            />
+          </a>
+
+          <a href="https://www.puma.com" target="_blank" class="brand-item">
+            <img
+              src="https://1000marcas.net/wp-content/uploads/2019/12/logo-Puma-500x249.png"
+              alt="Puma"
+            />
+          </a>
+
+          <a href="https://www.converse.com" target="_blank" class="brand-item">
+            <img
+              src="https://1000marcas.net/wp-content/uploads/2020/01/logo-Converse-500x281.png"
+              alt="Converse"
+            />
+          </a>
+        </div>
+
+        <!-- =================== TENDENCIAS =================== -->
+        <h2 class="section-title">Tendencias 2025</h2>
+
+        <div class="trend-box">
+          <img
+            src="https://www.nike.com.pe/on/demandware.static/-/Sites-catalog-equinox/default/dw5f5a96dc/images/hi-res/196609143498_1_20240430-mrtPeru.jpg"
+            alt="Tendencia Minimalista Urbana"
+            style="object-fit: cover"
+          />
+          <div class="trend-text">
+            <h3>Minimalismo Urbano</h3>
+            <p>
+              Las zapatillas con tonos neutros combinadas con detalles luminosos
+              están marcando tendencia en las calles de 2025. Diseños limpios,
+              agresivos y modernos que combinan comodidad y estilo para el día a
+              día.
+            </p>
+          </div>
+        </div>
+
+        <!-- =================== TESTIMONIOS =================== -->
+        <h2 class="section-title">Lo que dicen nuestros clientes</h2>
+
+        <div class="testimonials">
+          <div class="test-card">
+            "Las mejores zapatillas que he comprado. Calidad brutal y súper
+            cómodas para todo el día."
+            <br /><strong>– Luis</strong>
+          </div>
+          <div class="test-card">
+            "El envío fue rapidísimo y el diseño es 🔥🔥🔥. UrbanKicks superó
+            mis expectativas completamente."
+            <br /><strong>– Camila</strong>
+          </div>
+          <div class="test-card">
+            "UrbanKicks nunca decepciona. La atención al cliente es excelente y
+            los productos son de primera calidad. 10/10."
+            <br /><strong>– Mateo</strong>
+          </div>
+        </div>
+
+        <!-- =================== CTA FINAL =================== -->
+        <div class="final-cta">
+          <a class="btn-big" th:href="@{/productos}">
+            Explorar más productos
+          </a>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

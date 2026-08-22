@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mi Cuenta - Urban Kicks</title>
+    <!--
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            background: #000;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+
+        .page-center {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 15px;
+            min-height: calc(100vh - 80px);
+        }
+
+        .card {
+            background: #111;
+            border-radius: 8px;
+            padding: 28px;
+            width: 580px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+        }
+
+        .user-top {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .user-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: #222;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            color: #888;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-info .username {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .user-info .correo {
+            font-size: 14px;
+            color: #ccc;
+            margin-top: 6px;
+        }
+
+        .divider {
+            height: 1px;
+            background: #333;
+            margin: 20px 0;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #111;
+            color: #fff;
+            border: 1px solid transparent;
+        }
+
+        .tab.selected {
+            background: #007bff;
+            color: #fff;
+        }
+
+        .section {
+            margin-top: 18px;
+        }
+
+        .field {
+            margin-bottom: 10px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            color: #bbb;
+        }
+
+        .field .value {
+            font-size: 15px;
+            color: #fff;
+            margin-top: 4px;
+        }
+
+        .edit-btn {
+            padding: 10px 14px;
+            border-radius: 6px;
+            background: #222;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 700;
+            text-align: center;
+            display: inline-block;
+        }
+
+        .logout-form {
+            margin-top: 22px;
+        }
+
+        .logout-btn {
+            padding: 10px 14px;
+            border-radius: 6px;
+            background: #ff6b6b;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 700;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        th, td {
+            padding: 8px;
+            border-top: 1px solid #222;
+        }
+
+        th {
+            text-align: left;
+            color: #ccc;
+        }
+
+        td {
+            color: #fff;
+        }
+
+        .total {
+            text-align: right;
+            color: #a7e1ff;
+        }
+
+        .acciones {
+            text-align: center;
+        }
+
+        @media (max-width: 640px) {
+            .card {
+                width: 100%;
+                padding: 18px;
+            }
+        }
+    </style>
+    -->
+    <link th:href="@{/css/main.css}" rel="stylesheet" />
+  </head>
+  <body class="account-page">
+    <div th:replace="fragments/header :: siteHeader"></div>
+    <div class="page-center">
+      <div class="card">
+        <div class="user-top">
+          <div class="user-icon">&#128100;</div>
+          <div class="user-info">
+            <div class="username" th:text="${usuario.usuario}">usuario</div>
+            <div class="correo" th:text="${usuario.correo}">
+              correo@example.com
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="tabs">
+          <div
+            id="tab-detalles"
+            class="tab selected"
+            onclick="showSection('detalles')"
+          >
+            Detalles personales
+          </div>
+          <div
+            id="tab-historial"
+            class="tab"
+            onclick="showSection('historial')"
+          >
+            Historial de pedidos
+          </div>
+        </div>
+
+        <div class="section" id="section-detalles">
+          <div class="field">
+            <label>Nombre</label>
+            <div
+              class="value"
+              th:text="${usuario.nombre != null ? usuario.nombre : '-'}"
+            >
+              Nombre
+            </div>
+          </div>
+          <div class="field">
+            <label>Apellido</label>
+            <div
+              class="value"
+              th:text="${usuario.apellido != null ? usuario.apellido : '-'}"
+            >
+              Apellido
+            </div>
+          </div>
+          <div class="field">
+            <label>DNI</label>
+            <div
+              class="value"
+              th:text="${usuario.dni != null ? usuario.dni : '-'}"
+            >
+              00000000
+            </div>
+          </div>
+          <div class="field">
+            <label>Celular</label>
+            <div
+              class="value"
+              th:text="${usuario.celular != null ? usuario.celular : '-'}"
+            >
+              999999999
+            </div>
+          </div>
+
+          <div style="margin-top: 12px">
+            <a th:href="@{/miperfil/editar}" class="edit-btn" role="button"
+              >✏️ Editar datos</a
+            >
+          </div>
+        </div>
+
+        <div class="section" id="section-historial" style="display: none">
+          <div th:if="${#lists.isEmpty(pedidosFiltrados)}">
+            <div class="value">Aún no has realizado pedidos.</div>
+          </div>
+          <div th:if="${!#lists.isEmpty(pedidosFiltrados)}">
+            <table>
+              <thead>
+                <tr>
+                  <th style="text-align: left; padding: 8px; color: #ccc">#</th>
+                  <th style="text-align: left; padding: 8px; color: #ccc">
+                    Fecha
+                  </th>
+                  <th style="text-align: right; padding: 8px; color: #ccc">
+                    Total
+                  </th>
+                  <th style="text-align: left; padding: 8px; color: #ccc">
+                    Estado
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="p : ${pedidosFiltrados}">
+                  <td
+                    style="
+                      padding: 8px;
+                      border-top: 1px solid #222;
+                      color: #fff;
+                    "
+                    th:text="${p.id}"
+                  >
+                    1
+                  </td>
+                  <td
+                    style="
+                      padding: 8px;
+                      border-top: 1px solid #222;
+                      color: #fff;
+                    "
+                    th:text="${p.fecha}"
+                  >
+                    2025-01-01
+                  </td>
+                  <td
+                    style="
+                      padding: 8px;
+                      border-top: 1px solid #222;
+                      text-align: right;
+                      color: #a7e1ff;
+                    "
+                    th:text="${p.totalPedido}"
+                  >
+                    S/.0.00
+                  </td>
+                  <td
+                    style="
+                      padding: 8px;
+                      border-top: 1px solid #222;
+                      color: #fff;
+                    "
+                    th:text="${p.estado}"
+                  >
+                    PENDIENTE
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <form th:action="@{/logout}" method="post" class="logout-form">
+          <button type="submit" class="logout-btn">Cerrar sesión</button>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      function showSection(name) {
+        document.getElementById("section-detalles").style.display =
+          name === "detalles" ? "block" : "none";
+        document.getElementById("section-historial").style.display =
+          name === "historial" ? "block" : "none";
+        document
+          .getElementById("tab-detalles")
+          .classList.toggle("selected", name === "detalles");
+        document
+          .getElementById("tab-historial")
+          .classList.toggle("selected", name === "historial");
+      }
+
+      showSection("detalles");
+    </script>
+  </body>
+</html>

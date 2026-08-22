@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title th:text="${producto.nombreProducto}">Detalle Producto</title>
+    <!--
+    <style>
+      :root {
+        --blue: #007bff;
+        --bg: #000;
+        --card: #111;
+        --muted: #bfc5cc;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: #fff;
+        font-family: Arial, sans-serif;
+      }
+      .page {
+        max-width: 1000px;
+        margin: 24px auto;
+        padding: 20px;
+        box-sizing: border-box;
+      }
+      .back {
+        margin-bottom: 12px;
+      }
+      .detalle {
+        display: flex;
+        gap: 20px;
+        background: var(--card);
+        padding: 18px;
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      }
+      .img-wrap {
+        flex: 0 0 420px;
+      }
+      .img-wrap img {
+        width: 100%;
+        height: 420px;
+        object-fit: cover;
+        border-radius: 6px;
+      }
+      .info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .info h1 {
+        margin: 0 0 6px 0;
+      }
+      .meta {
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+      .precio {
+        color: #a7e1ff;
+        font-weight: 800;
+        font-size: 20px;
+        margin: 8px 0;
+      }
+      .descripcion {
+        margin-top: 10px;
+        color: #ddd;
+      }
+      .detalles-list {
+        margin-top: 16px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .detalle-item {
+        background: #0d0d0d;
+        padding: 8px 10px;
+        border-radius: 6px;
+        color: var(--muted);
+      }
+      .btn {
+        background: var(--blue);
+        color: #fff;
+        padding: 10px 14px;
+        border-radius: 6px;
+        text-decoration: none;
+        display: inline-block;
+        font-weight: 700;
+      }
+
+      #addToCartBtn {
+        display: block;
+        margin: 12px auto 0;
+        width: 320px;
+        max-width: 100%;
+        padding: 12px 18px;
+        font-size: 1rem;
+        text-align: center;
+        box-sizing: border-box;
+      }
+      .options {
+        margin-top: 14px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .option-btn {
+        background: #0b0b0b;
+        color: var(--muted);
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        padding: 6px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .option-btn.selected {
+        background: var(--blue);
+        color: #fff;
+      }
+      .option-btn.disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+      .color-swatch {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: inline-block;
+        vertical-align: middle;
+        margin-right: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .availability {
+        margin-top: 12px;
+        color: #b8ffcf;
+        font-weight: 700;
+      }
+      @media (max-width: 900px) {
+        .detalle {
+          flex-direction: column;
+        }
+        .img-wrap {
+          width: 100%;
+        }
+        .img-wrap img {
+          height: 300px;
+        }
+      }
+    </style>
+    -->
+    <link th:href="@{/css/main.css}" rel="stylesheet" />
+  </head>
+  <body class="product-detail-page">
+    <div th:replace="fragments/header :: siteHeader"></div>
+    <div class="page">
+      <div class="back">
+        <a th:href="@{/productos}" class="btn">&larr; Volver al catálogo</a>
+      </div>
+      <div
+        class="detalle"
+        id="productRoot"
+        th:attr="data-product-id=${producto.id}"
+      >
+        <div class="img-wrap">
+          <img
+            th:src="${producto.urlImg != null ? producto.urlImg : '/images/placeholder.svg'}"
+            alt="Imagen producto"
+          />
+        </div>
+        <div class="info">
+          <h1 th:text="${producto.nombreProducto}">Nombre</h1>
+          <div
+            class="meta"
+            th:text="${producto.marca} + ' · ' + ${producto.modeloProducto}"
+          >
+            Marca · Modelo
+          </div>
+          <div class="precio" th:text="${'S/.' + producto.precio}">0.00</div>
+          <div class="descripcion" th:utext="${producto.descripcion}">
+            Descripción
+          </div>
+
+          <div style="margin-top: 10px">
+            <div><strong>Tallas:</strong></div>
+            <div id="sizesContainer" class="options">
+              <div th:if="${#lists.isEmpty(sizes)}">
+                <div class="option-btn disabled">Sin tallas disponibles</div>
+              </div>
+              <div th:each="s : ${sizes}">
+                <button
+                  type="button"
+                  class="option-btn"
+                  th:attr="data-size-id=${s.id}"
+                  th:text="${s.name}"
+                ></button>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 10px">
+            <div><strong>Colores:</strong></div>
+            <div id="colorsContainer" class="options">
+              <div th:if="${#lists.isEmpty(colors)}">
+                <div class="option-btn disabled">Sin colores</div>
+              </div>
+              <div th:each="c : ${colors}">
+                <button
+                  type="button"
+                  class="option-btn"
+                  th:attr="data-color-id=${c.id}, data-color-name=${c.name}"
+                >
+                  <span
+                    class="color-swatch"
+                    th:style="${c['hex'] != null} ? 'background:' + ${c['hex']} : ''"
+                  ></span>
+                  <span th:text="${c.name}"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="availability" id="availabilityMessage">
+            Selecciona talla y color para ver disponibilidad
+          </div>
+
+          <div
+            id="quantityContainer"
+            style="
+              margin-top: 10px;
+              display: flex;
+              align-items: center;
+              gap: 8px;
+            "
+          >
+            <button type="button" id="qtyDecrease" class="option-btn" disabled>
+              -
+            </button>
+            <div
+              id="qtyValue"
+              style="min-width: 28px; text-align: center; font-weight: 700"
+            >
+              1
+            </div>
+            <button type="button" id="qtyIncrease" class="option-btn" disabled>
+              +
+            </button>
+            <div
+              style="margin-left: 8px; color: #ccc; font-size: 13px"
+              id="qtyHint"
+            >
+              Max: -
+            </div>
+          </div>
+
+          <div style="margin-top: 12px">
+            <button id="addToCartBtn" class="btn" disabled>
+              Añadir al carrito
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: none">
+      <input
+        id="csrfTokenInput"
+        th:if="${_csrf != null}"
+        type="hidden"
+        th:name="${_csrf.parameterName}"
+        th:value="${_csrf.token}"
+      />
+    </div>
+
+    <script th:utext="${'window.productData = ' + productDataJson}"></script>
+
+    <script src="/js/product-detail.js"></script>
+  </body>
+</html>

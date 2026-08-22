@@ -1,0 +1,20 @@
+<div th:fragment="adminSidebar(activePage)">
+    <div class="sidebar">
+        <div class="brand">UrbanKicks - Admin</div>
+        <nav>
+            <a th:href="@{/admin/dashboard}" th:classappend="${activePage == 'dashboard' ? ' active' : ''}">Dashboard</a>
+            <a th:href="@{/admin/productos}" th:classappend="${activePage == 'productos' ? ' active' : ''}">Productos</a>
+            <a th:href="@{/admin/categorias}" th:classappend="${activePage == 'categorias' ? ' active' : ''}">Categorías</a>
+            <a th:href="@{/admin/inventario}" th:classappend="${activePage == 'inventario' ? ' active' : ''}">Inventario</a>
+            <a th:href="@{/admin/ventas}" th:classappend="${activePage == 'ventas' ? ' active' : ''}">Ventas</a>
+            <a th:href="@{/admin/usuarios}" th:classappend="${activePage == 'usuarios' ? ' active' : ''}">Usuarios</a>
+            <a th:href="@{/admin/reportes}" th:classappend="${activePage == 'reportes' ? ' active' : ''}">Reportes</a>
+        </nav>
+
+        <div class="spacer"></div>
+
+        <div class="logout-btn">
+            <a th:href="@{/logout}" class="btn btn-danger w-100">Cerrar sesión</a>
+        </div>
+    </div>
+</div>
